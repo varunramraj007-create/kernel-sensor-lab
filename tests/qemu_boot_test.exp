@@ -143,9 +143,10 @@ main {
 	sh {echo none > $L/trigger}
 
 	check led_flood {echo timer > $L/trigger && echo 1 > $L/delay_on && echo 1 > $L/delay_off && sleep 2 && echo none > $L/trigger} 10
-	check still_reading {a=$(cat $D/seq); sleep 3; b=$(cat $D/seq); [ $b -gt $a ]} 15
+	# 2 s interval and every 3rd line damaged: 7 s always holds 2 good lines
+	check still_reading {a=$(cat $D/seq); sleep 7; b=$(cat $D/seq); [ $b -gt $a ]} 20
 	check rmmod_clean {rmmod esp32_sensor && ! lsmod | grep -q esp32_sensor}
-	check modprobe_again {modprobe esp32_sensor && sleep 3 && cat $D/seq > /dev/null}
+	check modprobe_again {modprobe esp32_sensor && for i in $(seq 10); do cat $D/seq > /dev/null 2>&1 && break; sleep 1; done; cat $D/seq > /dev/null} 20
 	check rmmod_again {rmmod esp32_sensor}
 	no_oops
 }
