@@ -1,0 +1,23 @@
+uname -a
+Linux ksl 6.18.7 #1 SMP Thu Dec 10 09:15:17 UTC 2026 armv7l GNU/Linux
+# grep -m2 -E 'model name|Hardware' /proc/cpuinfo
+model name	: ARMv7 Processor rev 0 (v7l)
+Hardware	: ARM-Versatile Express
+# head -3 /proc/meminfo
+MemTotal:         245092 kB
+MemFree:          229828 kB
+MemAvailable:     228608 kB
+# ls /sys/bus
+ac97          dp-aux        mdio_bus      scsi          usb
+amba          event_source  mmc           sdio          virtio
+clockevents   faux          mmc_rpmb      serial        workqueue
+clocksource   gpio          nvmem         serial-base
+container     hid           nvmem-layout  serio
+cpu           i2c           platform      soc
+# cat /proc/device-tree/model; echo
+Kernel Sensor Lab (vexpress-a9 + ESP32 on UART1)
+# ls /dev/ttyAMA*
+/dev/ttyAMA0  /dev/ttyAMA2  /dev/ttyAMA3
+# ls --color=never /sys/bus/serial/devices/
+serial0    serial0-0
+#

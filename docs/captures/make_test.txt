@@ -1,0 +1,32 @@
+test_proto
+  test_checksum_reference
+  test_format_reading
+  test_format_na_and_negative
+  test_roundtrip_all_types
+  test_parse_bad_checksum
+  test_parse_format_errors
+  test_parse_range
+  test_parse_na
+  test_parse_crlf_and_junk_prefix
+  test_line_feed_basic
+  test_line_overflow_then_valid
+  test_format_nospace
+  test_format_rejects_bad_values
+test_proto: 128 checks, 0 failures
+test_sensor_math
+  test_dht22_positive
+  test_dht22_negative
+  test_dht22_bad_checksum
+  test_light_bounds
+test_sensor_math: 16 checks, 0 failures
+test_sensorview:
+  ok   full reading
+  ok   missing temperature prints --
+  ok   negative temperature
+  ok   temperature between -1 and 0
+  ok   no device: exit code 1
+  ok   no device: message
+  ok   interval below 100 rejected
+  ok   unknown option rejected
+test_sensorview: all checks passed
+ALL UNIT TESTS PASSED

@@ -1,0 +1,20 @@
+fake_esp32: waiting for the board on /tmp/ksl.sock (interval 2000 ms)
+board connected
+INT 2000
+LED OFF
+LED ON
+LED OFF
+LED ON
+LED OFF
+LED ON
+LED OFF
+LED ON
+LED OFF
+LED ON
+LED OFF
+LED ON
+LED OFF
+board disconnected
+board connected
+board disconnected
+fake_esp32: stopped

@@ -1,0 +1,7 @@
+cd /sys/class/leds/esp32:blue
+# echo 1 > brightness
+# echo 0 > brightness
+# cat trigger
+[none] kbd-scrolllock kbd-numlock kbd-capslock kbd-kanalock kbd-shiftlock kbd-altgrlock kbd-ctrllock kbd-altlock kbd-shiftllock kbd-shiftrlock kbd-ctrlllock kbd-ctrlrlock timer heartbeat cpu cpu0 cpu1 cpu2 cpu3 mmc0
+# echo heartbeat > trigger; sleep 3; echo none > trigger
+#

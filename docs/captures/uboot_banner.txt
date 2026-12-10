@@ -1,0 +1,18 @@
+start-qemu.sh: booting (uboot), UART1 -> unix:/tmp/ksl.sock   [quit: Ctrl-A X]
+
+U-Boot 2026.01 (Dec 10 2026 - 09:42:50 +0000)
+
+DRAM:  256 MiB
+Core:  23 devices, 11 uclasses, devicetree: embed
+Flash: 128 MiB
+MMC:   mmci@5000: 0
+Loading Environment from Flash... *** Warning - bad CRC, using default environment
+
+In:    uart@9000
+Out:   uart@9000
+Err:   uart@9000
+Net:   smc911x: Invalid chip endian 0x00000000
+No ethernet found.
+
+Hit any key to stop autoboot:  3 Hit any key to stop autoboot: 0
+=>

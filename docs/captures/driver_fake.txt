@@ -1,0 +1,22 @@
+modprobe esp32_sensor
+esp32_sensor serial0-0: ESP32 sensor ready, asking for a reading every 2000 ms
+drm-clcd-pl111 10020000.clcd: DVI muxed to daughterboard 1 (core tile) CLCD
+debugfs: 'bus@40000000:motherboard-bus@40000000:mcc:muxfpga' already exists in 'regmap'
+# sleep 5; dmesg | tail -n 3
+drm-clcd-pl111 10020000.clcd: initializing Versatile Express PL111
+drm-clcd-pl111 10020000.clcd: DVI muxed to daughterboard 1 (core tile) CLCD
+debugfs: 'bus@40000000:motherboard-bus@40000000:mcc:muxfpga' already exists in 'regmap'
+drm-clcd-pl111 10020000.clcd: initializing Versatile Express PL111
+# cd /sys/bus/serial/devices/serial0-0
+# ls
+driver          last_update_ms  motion          subsystem
+errors          leds            of_node         temperature
+fw_version      light           power           uevent
+humidity        modalias        seq
+# cat temperature humidity light motion seq
+23430
+44070
+77
+0
+10
+#

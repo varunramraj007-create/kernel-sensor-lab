@@ -1,0 +1,19 @@
+cd /
+# sensorview --once
+seq=12 temp=23.69C hum=44.81% light=91% motion=0 age=490ms errors=0
+# timeout 4 sensorview
+seq=12 temp=23.69C hum=44.81% light=91% motion=0 age=600ms errors=0
+drm-clcd-pl111 10020000.clcd: DVI muxed to daughterboard 1 (core tile) CLCD
+debugfs: 'bus@40000000:motherboard-bus@40000000:mcc:muxfpga' already exists in 'regmap'
+drm-clcd-pl111 10020000.clcd: initializing Versatile Express PL111
+amba 1000f000.wdt: deferred probe pending: (reason unknown)
+amba 10020000.clcd: deferred probe pending: (reason unknown)
+amba 100e0000.memory-controller: deferred probe pending: (reason unknown)
+amba 100e1000.memory-controller: deferred probe pending: (reason unknown)
+amba 100e5000.watchdog: deferred probe pending: (reason unknown)
+i2c 0-0039: deferred probe pending: sii902x: Failed to find remote bridge
+seq=12 temp=23.69C hum=44.81% light=91% motion=0 age=1610ms errors=0
+seq=13 temp=23.82C hum=45.18% light=98% motion=0 age=620ms errors=0
+seq=13 temp=23.82C hum=45.18% light=98% motion=0 age=1620ms errors=0
+Terminated
+#

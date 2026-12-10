@@ -1,0 +1,10 @@
+find /proc/device-tree/ -name 'esp32-sensor'
+/proc/device-tree/bus@40000000/motherboard-bus@40000000/iofpga@7,00000000/serial@a000/esp32-sensor
+# D=$(find /proc/device-tree/ -name esp32-sensor); cat $D/compatible; echo
+ksl,esp32-sensor
+# hexdump -C $D/poll-interval-ms
+00000000  00 00 07 d0                                       |....|
+00000004
+# ls /sys/bus/serial/devices/
+serial0    serial0-0
+#

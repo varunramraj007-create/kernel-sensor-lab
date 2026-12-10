@@ -1,0 +1,75 @@
+bdinfo
+boot_params = 0x60002000
+DRAM bank   = 0x00000000
+-> start    = 0x60000000
+-> size     = 0x10000000
+DRAM bank   = 0x00000001
+-> start    = 0x80000000
+-> size     = 0x00000004
+flashstart  = 0x40000000
+flashsize   = 0x08000000
+flashoffset = 0x00000000
+baudrate    = 38400 bps
+relocaddr   = 0x6ff5e000
+reloc off   = 0x0f75e000
+Build       = 32-bit
+smc911x: Invalid chip endian 0x00000000
+smc911x: Invalid chip endian 0x00000000
+smc911x: Invalid chip endian 0x00000000
+smc911x: Invalid chip endian 0x00000000
+current eth = unknown
+eth-1addr   = (not set)
+IP addr     = <NULL>
+fdt_blob    = 0x6ffe0df0
+lmb_dump_all:
+ memory.count = 0x2
+ memory[0]	[0x60000000-0x6fffffff], 0x10000000 bytes, flags: none
+ memory[1]	[0x80000000-0x80000003], 0x4 bytes, flags: none
+ reserved.count = 0x3
+ reserved[0]	[0x6eb1a000-0x6eb1cfff], 0x3000 bytes, flags: no-notify, no-overwrite
+ reserved[1]	[0x6eb1deb0-0x6fffffff], 0x14e2150 bytes, flags: no-overwrite
+ reserved[2]	[0x80000000-0x80000003], 0x4 bytes, flags: no-overwrite
+devicetree  = embed
+serial addr = 0x10009000
+ width      = 0x00000004
+ shift      = 0x00000002
+ offset     = 0x00000000
+ clock      = 0x016e3600
+arch_number = 0x000008e0
+TLB addr    = 0x6fff0000
+irq_sp      = 0x6fb1dec0
+sp start    = 0x6fb1deb0
+Early malloc usage: 514 / 800
+=> printenv kernel_addr_r fdt_addr_r scriptaddr bootcmd
+kernel_addr_r=0x60100000
+fdt_addr_r=0x60000000
+## Error: "scriptaddr" not defined
+bootcmd=echo KSL: running boot.scr from the SD card; setenv scriptaddr 0x62000000; load mmc 0:1 ${scriptaddr} boot.scr && source ${scriptaddr}
+=> mmc info
+Device: mmci@5000
+Manufacturer ID: aa
+OEM: 5859
+Name: QEMU!
+Bus Speed: 12000000
+Mode: MMC legacy
+Rd Block Len: 512
+SD version 2.0
+High Capacity: No
+Capacity: 128 MiB
+Bus Width: 1-bit
+Erase Group Size: 512 Bytes
+=> mmc part
+
+Partition Map for mmc device 0  --   Partition Type: DOS
+
+Part	Start Sector	Num Sectors	UUID		Type
+  1	1         	32768     	00000000-01	0c Boot
+  2	32769     	131072    	00000000-02	83
+=> ls mmc 0:1
+  6317912   zImage
+    14462   ksl-vexpress.dtb
+      744   boot.scr
+
+3 file(s), 0 dir(s)
+
+=>

@@ -1,0 +1,12 @@
+  total 49104
+  drwxr-xr-x 2 user  user       4096 Dec 10 09:43 .
+  drwxr-xr-x 6 user  user       4096 Dec 10 09:41 ..
+  -rw-r--r-- 1 user  user        744 Dec 10 09:43 boot.scr
+  -rw-r--r-- 1 user  user   16777216 Dec 10 09:43 boot.vfat
+  -rwxr-xr-x 1 user  user      14462 Dec 10 09:16 ksl-vexpress.dtb
+  -rw-r--r-- 1 user  user   67108864 Dec 10 09:43 rootfs.ext2
+  lrwxrwxrwx 1 user  user         11 Dec 10 09:43 rootfs.ext4 -> rootfs.ext2
+  -rw-r--r-- 1 user  user  134217728 Dec 10 09:51 sdcard.img
+  -rwxr-xr-x 1 user  user    5309896 Dec 10 09:43 u-boot
+  -rwxr-xr-x 1 user  user     610528 Dec 10 09:43 u-boot.bin
+  -rw-r--r-- 1 user  user    6317912 Dec 10 09:16 zImage

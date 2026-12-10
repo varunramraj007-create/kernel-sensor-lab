@@ -1,0 +1,90 @@
+=================== group: main ===================
+   ok   uboot_banner
+   ok   boot_to_login
+   ok   device_tree_node
+   ok   no_ttyAMA1
+   ok   modules_hello
+   ok   modules_hello_rm
+   ok   modules_params
+   ok   params_range
+   ok   modules_chardev
+   ok   chardev_too_big
+   ok   driver_not_loaded_at_boot
+   ok   driver_bound
+   ok   int_sent_on_probe
+   ok   values_update
+   ok   temperature_range
+   ok   humidity_range
+   ok   errors_count
+   ok   fw_version_unknown
+   ok   led_exists
+   ok   led_on
+   ok   led_off
+   ok   led_heartbeat
+   ok   led_flood
+   ok   still_reading
+   ok   rmmod_clean
+   ok   modprobe_again
+   ok   rmmod_again
+   ok   no_oops
+   group main: all checks passed
+=================== group: nodht ===================
+   ok   uboot_banner
+   ok   boot_to_login
+   ok   device_tree_node
+   ok   no_ttyAMA1
+   ok   driver_not_loaded_at_boot
+   ok   driver_bound
+   ok   nodht_temperature
+   ok   nodht_humidity
+   ok   nodht_light_still_works
+   ok   rmmod_clean
+   ok   no_oops
+   group nodht: all checks passed
+=================== group: retry ===================
+   ok   uboot_banner
+   ok   boot_to_login
+   ok   device_tree_node
+   ok   no_ttyAMA1
+   ok   driver_not_loaded_at_boot
+   ok   driver_bound
+   ok   retry_dropped
+   ok   retry_applied_once
+   ok   retry_no_errors
+   ok   rmmod_clean
+   ok   no_oops
+   group retry: all checks passed
+=================== group: rehello ===================
+   ok   uboot_banner
+   ok   boot_to_login
+   ok   device_tree_node
+   ok   no_ttyAMA1
+   ok   driver_not_loaded_at_boot
+   ok   driver_bound
+   ok   hello_resync
+   ok   fw_version_from_hello
+   ok   rmmod_clean
+   ok   no_oops
+   group rehello: all checks passed
+=================== group: killed ===================
+   ok   uboot_banner
+   ok   boot_to_login
+   ok   device_tree_node
+   ok   no_ttyAMA1
+   ok   driver_not_loaded_at_boot
+   ok   driver_bound
+   ok   killed_age_grows
+   ok   killed_led_no_hang
+   ok   killed_rmmod_clean
+   ok   no_oops
+   group killed: all checks passed
+=================== group: autoload ===================
+   ok   uboot_banner
+   ok   boot_to_login
+   ok   device_tree_node
+   ok   no_ttyAMA1
+   ok   autoload_off_by_default
+   ok   autoload_loaded
+   ok   sensorview_once
+   group autoload: all checks passed
+ALL QEMU TESTS PASSED

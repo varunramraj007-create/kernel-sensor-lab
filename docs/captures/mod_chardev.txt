@@ -1,0 +1,8 @@
+modprobe ksl_chardev
+# ls -l /dev/ksl_hello
+crw-rw-rw-    1 root     root       10, 258 Dec 10 09:50 /dev/ksl_hello
+# echo 'hi from user space' > /dev/ksl_hello
+# cat /dev/ksl_hello
+hi from user space
+# rmmod ksl_chardev
+#

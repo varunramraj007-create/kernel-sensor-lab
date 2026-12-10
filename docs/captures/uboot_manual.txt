@@ -1,0 +1,6 @@
+load mmc 0:1 ${kernel_addr_r} zImage
+6317912 bytes read in 4109 ms (1.5 MiB/s)
+=> load mmc 0:1 ${fdt_addr_r} ksl-vexpress.dtb
+14462 bytes read in 19 ms (743.2 KiB/s)
+=> setenv bootargs "console=ttyAMA0,115200 root=/dev/mmcblk0p2 rootwait"
+=>

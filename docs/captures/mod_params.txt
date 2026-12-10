@@ -1,0 +1,15 @@
+modprobe params name=dell count=2
+# dmesg ksl_params: hello dell
+ksl_params: hello dell
+| tail -n 2
+ksl_params: hello dell
+ksl_params: hello dell
+# cat /sys/module/params/parameters/name
+dell
+# rmmod params
+ksl_params: bye dell
+# modprobe params count=99
+ksl_params: count=99 is out of range 1..10
+ksl_params: count=99 is out of range 1..10
+modprobe: can't load module params (updates/params.ko): Invalid argument
+#
