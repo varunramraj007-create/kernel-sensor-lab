@@ -1,0 +1,42 @@
+# CI: everything that can be checked without hardware or a 1-hour build.
+# Buildroot + QEMU tests are NOT run here (a full board build takes 30-90
+# minutes and several GB); run them yourself with  make board qemu-test.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  host-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests (protocol, sensor maths, sensorview)
+        run: make test
+      - name: Protocol coverage (must be >= 80 %)
+        run: make coverage
+      - name: Build the fake ESP32
+        run: make tools
+
+  firmware:
+    runs-on: ubuntu-24.04
+    container: espressif/idf:${{ matrix.idf }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # v5.4.4 is the version the project was tested with; v6.1.1 checks
+        # that it still builds on the newest release.
+        idf: [v5.4.4, v6.1.1]
+        app: [01_blink, 02_sensors_print, 03_sensor_link]
+    steps:
+      - uses: actions/checkout@v4
+      - name: idf.py build ${{ matrix.app }} (ESP-IDF ${{ matrix.idf }})
+        shell: bash
+        run: |
+          . "$IDF_PATH/export.sh"
+          cd firmware/apps/${{ matrix.app }}
+          idf.py build
