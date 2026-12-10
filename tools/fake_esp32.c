@@ -14,6 +14,9 @@
  *   INT <ms>           a $INT command arrived (and was ACKed)
  *   DROPPED <line>     command ignored on purpose (--drop-cmds)
  *   RX ERROR <code>    a damaged line arrived from the board
+ *
+ * --rehello-after N simulates an ESP32 reset: N readings after the driver
+ * sent its first command, the fake sends $HELLO again.
  */
 #define _POSIX_C_SOURCE 200809L
 
@@ -50,6 +53,8 @@ struct state {
 	struct ksl_line_buf rx;
 	uint32_t seq;
 	unsigned readings_this_conn;
+	unsigned readings_since_cmd;    /* counted once the driver has talked */
+	int got_cmd;
 	unsigned dropped;
 	int rehello_done;
 	long long next_reading_ms;
@@ -268,8 +273,10 @@ static void send_reading(struct state *st, const struct options *o)
 		send_junk(st);
 	send_msg(st, o, &m, o->bad_every && count % o->bad_every == 0);
 
+	if (st->got_cmd)
+		st->readings_since_cmd++;
 	if (o->rehello_after && !st->rehello_done &&
-	    count == o->rehello_after) {
+	    st->readings_since_cmd == o->rehello_after) {
 		printf("simulating ESP32 reset: sending HELLO again\n");
 		st->rehello_done = 1;
 		send_hello(st, o);
@@ -290,6 +297,7 @@ static void handle_line(struct state *st, struct options *o,
 		printf("RX ignored (not a command)\n");
 		return;
 	}
+	st->got_cmd = 1;
 	if (st->dropped < o->drop_cmds) {
 		st->dropped++;
 		printf("DROPPED %.*s\n", (int)len, line);
@@ -341,6 +349,8 @@ static void accept_client(int listener, struct state *st,
 	printf("board connected\n");
 	ksl_line_init(&st->rx);
 	st->readings_this_conn = 0;
+	st->readings_since_cmd = 0;
+	st->got_cmd = 0;
 	send_hello(st, o);
 	st->next_reading_ms = now_ms() + o->interval_ms;
 }

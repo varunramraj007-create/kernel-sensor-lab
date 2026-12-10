@@ -1,0 +1,5 @@
+# BusyBox applets added on top of Buildroot's default BusyBox config.
+# modinfo: show a kernel module's description, license and parameters.
+# timeout: run a command for a limited time (used in the README).
+CONFIG_MODINFO=y
+CONFIG_TIMEOUT=y

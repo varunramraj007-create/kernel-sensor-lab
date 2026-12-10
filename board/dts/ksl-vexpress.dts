@@ -1,0 +1,39 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * ksl-vexpress.dts - device tree for the Kernel Sensor Lab board.
+ *
+ * A device tree is a text description of the hardware that the kernel
+ * cannot discover by itself: which chips sit at which addresses, and what
+ * is wired to them. U-Boot hands the compiled version (ksl-vexpress.dtb)
+ * to the kernel at boot.
+ *
+ * We start from the kernel's own description of the ARM Versatile Express
+ * board with a Cortex-A9 (the board QEMU emulates) and add ONE thing:
+ * "an ESP32 sensor is attached to UART1".
+ */
+
+/* Everything the real board has: CPU, memory, UARTs, SD card, ... */
+#include "arm/vexpress-v2p-ca9.dts"
+
+/ {
+	model = "Kernel Sensor Lab (vexpress-a9 + ESP32 on UART1)";
+};
+
+/*
+ * v2m_serial1 is the label of the second PL011 UART (serial@a000) in
+ * vexpress-v2m.dtsi. UART0 is the console, UART1 is free for us.
+ *
+ * Putting a child node inside a UART node means "a device is connected to
+ * this serial port". The kernel's serdev bus then gives the UART to the
+ * driver whose compatible string matches, instead of creating /dev/ttyAMA1.
+ */
+&v2m_serial1 {
+	esp32-sensor {
+		/* "vendor,device": our driver says it handles exactly this */
+		compatible = "ksl,esp32-sensor";
+
+		/* How often the ESP32 should report, in milliseconds (500..60000).
+		 * The driver reads this and sends it to the ESP32 as $INT. */
+		poll-interval-ms = <2000>;
+	};
+};

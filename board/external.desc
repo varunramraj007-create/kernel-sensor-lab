@@ -1,0 +1,2 @@
+name: KSL
+desc: Kernel Sensor Lab - emulated vexpress-a9 board with an ESP32 sensor driver

@@ -1,0 +1,8 @@
+# esp32_sensor.ko is made of two files: the driver and the shared protocol.
+obj-m := esp32_sensor.o
+esp32_sensor-y := esp32_sensor_main.o ksl_proto_kernel.o
+
+# Where protocol/ksl_proto.{c,h} live. Buildroot passes the real path;
+# the default works when building straight from a git checkout.
+KSL_PROTO_DIR ?= $(src)/../../protocol
+ccflags-y := -I$(KSL_PROTO_DIR) -Werror

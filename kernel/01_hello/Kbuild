@@ -1,0 +1,3 @@
+# Kbuild: tells the kernel build system which modules to make here.
+# "obj-m" = build as a loadable module (hello.c -> hello.ko).
+obj-m := hello.o

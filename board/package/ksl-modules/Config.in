@@ -1,0 +1,9 @@
+config BR2_PACKAGE_KSL_MODULES
+	bool "ksl-modules"
+	depends on BR2_LINUX_KERNEL
+	help
+	  Kernel Sensor Lab kernel modules: hello, params, ksl_chardev
+	  (learning steps) and esp32_sensor (the ESP32 driver).
+
+comment "ksl-modules needs a Linux kernel to be built"
+	depends on !BR2_LINUX_KERNEL

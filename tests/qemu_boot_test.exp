@@ -1,0 +1,217 @@
+#!/usr/bin/expect -f
+# qemu_boot_test.exp GROUP ROOT - drive the board's console for one group.
+# Started by qemu_boot_test.sh, which sets SDCARD, FAKE_LOG, FAKE_PID, SOCK.
+#
+# A board-side check prints OK-<name> or FAIL-<name>. The command line types
+# the words as OK""-<name>, so the echo of what we typed never matches.
+
+set group   [lindex $argv 0]
+set root    [lindex $argv 1]
+set fakelog $env(FAKE_LOG)
+log_user 1
+
+proc fail {name} {
+	puts "\n\nFAILED: $name"
+	exit 1
+}
+
+# Wait for the shell prompt.
+proc prompt {} {
+	expect {
+		-re "\nKSL# " {}
+		timeout { fail "prompt (timeout)" }
+		eof     { fail "QEMU exited" }
+	}
+}
+
+# Run a shell command and wait for the prompt.
+proc sh {cmd {tmo 20}} {
+	set ::timeout $tmo
+	send "$cmd\r"
+	prompt
+}
+
+# Run a shell condition on the board; it must be true.
+proc check {name cond {tmo 20}} {
+	set ::timeout $tmo
+	send "if $cond; then echo OK\"\"-$name; else echo FAIL\"\"-$name; fi\r"
+	expect {
+		"OK-$name"   {}
+		"FAIL-$name" { fail $name }
+		timeout      { fail "$name (timeout)" }
+		eof          { fail "$name (QEMU exited)" }
+	}
+	prompt
+	puts "\n   ok   $name"
+}
+
+# How many lines of the fake's log match a pattern.
+proc fakecount {pattern} {
+	if {[catch {exec grep -c -- $pattern $::fakelog} n]} {
+		return 0
+	}
+	return [string trim $n]
+}
+
+# Wait until the fake's log has at least `want` lines matching `pattern`.
+proc wait_fake {name pattern want {tmo 10}} {
+	set end [expr {[clock milliseconds] + $tmo * 1000}]
+	while {[clock milliseconds] < $end} {
+		if {[fakecount $pattern] >= $want} {
+			puts "\n   ok   $name"
+			return
+		}
+		after 250
+	}
+	fail "$name (fake log has [fakecount $pattern] x '$pattern', wanted $want)"
+}
+
+# Exactly `want` matching lines in the fake's log.
+proc fake_exactly {name pattern want} {
+	set n [fakecount $pattern]
+	if {$n != $want} {
+		fail "$name (fake log has $n x '$pattern', wanted exactly $want)"
+	}
+	puts "\n   ok   $name"
+}
+
+proc load_driver {} {
+	check driver_not_loaded_at_boot {! lsmod | grep -q esp32_sensor}
+	check driver_bound {modprobe esp32_sensor && ls /sys/bus/serial/drivers/esp32_sensor/ | grep -q serial}
+	sh {D=$(echo /sys/bus/serial/drivers/esp32_sensor/serial*); L=/sys/class/leds/esp32:blue; echo $D}
+}
+
+proc no_oops {} {
+	check no_oops {[ $(dmesg | grep -cE 'Oops|BUG:|WARNING:') -eq $OOPS0 ]}
+}
+
+# ---------------------------------------------------------------- boot
+spawn $root/board/start-qemu.sh --fake $env(SOCK) --uboot
+set timeout 300
+expect {
+	"Hit any key to stop autoboot" { puts "\n   ok   uboot_banner" }
+	timeout { fail "uboot_banner (timeout)" }
+	eof     { fail "uboot_banner (QEMU exited)" }
+}
+expect {
+	"login:" { puts "\n   ok   boot_to_login" }
+	timeout  { fail "boot_to_login (timeout)" }
+	eof      { fail "boot_to_login (QEMU exited)" }
+}
+send "root\r"
+set timeout 30
+expect {
+	"# "    {}
+	timeout { fail "root_shell (timeout)" }
+}
+send "PS1='KSL# '\r"
+prompt
+sh {OOPS0=$(dmesg | grep -cE 'Oops|BUG:|WARNING:'); echo base=$OOPS0}
+check device_tree_node {find /proc/device-tree/ -path '*esp32-sensor/compatible' | xargs cat | grep -qa ksl,esp32-sensor}
+check no_ttyAMA1 {[ ! -e /dev/ttyAMA1 ]}
+
+# ---------------------------------------------------------------- groups
+switch -- $group {
+main {
+	check modules_hello {modprobe hello && dmesg | tail -n 3 | grep -q 'hello, kernel!'}
+	check modules_hello_rm {rmmod hello && dmesg | tail -n 3 | grep -q 'ksl_hello: goodbye'}
+	check modules_params {modprobe params name=dell count=2 && [ $(dmesg | grep -c 'ksl_params: hello dell') -eq 2 ] && [ "$(cat /sys/module/params/parameters/name)" = dell ]}
+	check params_range {rmmod params && ! modprobe params count=99 2>/dev/null}
+	check modules_chardev {modprobe ksl_chardev && echo abc > /dev/ksl_hello && [ "$(cat /dev/ksl_hello)" = abc ]}
+	check chardev_too_big {! head -c 300 /dev/zero > /dev/ksl_hello 2>/dev/null}
+
+	load_driver
+	wait_fake int_sent_on_probe "INT 2000" 1 10
+	check values_update {a=$(cat $D/seq); sleep 5; b=$(cat $D/seq); [ $b -gt $a ]} 20
+	check temperature_range {t=$(cat $D/temperature); [ $t -ge 22000 ] && [ $t -le 28000 ]}
+	check humidity_range {h=$(cat $D/humidity); [ $h -ge 40000 ] && [ $h -le 70000 ]}
+	check errors_count {for i in $(seq 30); do [ $(cat $D/errors) -gt 0 ] && break; sleep 1; done; [ $(cat $D/errors) -gt 0 ]} 40
+	# $HELLO came at power-on, before the driver loaded: version unknown yet
+	check fw_version_unknown {[ "$(cat $D/fw_version)" = 0 ]}
+
+	check led_exists {[ -e $L/brightness ] && [ "$(cat $L/max_brightness)" = 1 ]}
+	set on [fakecount "LED ON"]
+	sh {echo 1 > $L/brightness}
+	wait_fake led_on "LED ON" [expr {$on + 1}] 5
+	set off [fakecount "LED OFF"]
+	sh {echo 0 > $L/brightness}
+	wait_fake led_off "LED OFF" [expr {$off + 1}] 5
+
+	set before [fakecount "^LED "]
+	sh {echo heartbeat > $L/trigger; sleep 4}
+	wait_fake led_heartbeat "^LED " [expr {$before + 4}] 5
+	sh {echo none > $L/trigger}
+
+	check led_flood {echo timer > $L/trigger && echo 1 > $L/delay_on && echo 1 > $L/delay_off && sleep 2 && echo none > $L/trigger} 10
+	check still_reading {a=$(cat $D/seq); sleep 3; b=$(cat $D/seq); [ $b -gt $a ]} 15
+	check rmmod_clean {rmmod esp32_sensor && ! lsmod | grep -q esp32_sensor}
+	check modprobe_again {modprobe esp32_sensor && sleep 3 && cat $D/seq > /dev/null}
+	check rmmod_again {rmmod esp32_sensor}
+	no_oops
+}
+nodht {
+	load_driver
+	sh {sleep 5}
+	check nodht_temperature {cat $D/temperature 2>&1 | grep -q 'No data available'}
+	check nodht_humidity {! cat $D/humidity > /dev/null 2>&1}
+	check nodht_light_still_works {cat $D/light > /dev/null}
+	check rmmod_clean {rmmod esp32_sensor}
+	no_oops
+}
+retry {
+	load_driver
+	sh {sleep 4}
+	fake_exactly retry_dropped "^DROPPED" 2
+	fake_exactly retry_applied_once "INT 2000" 1
+	check retry_no_errors {[ $(cat $D/errors) -eq 0 ]}
+	check rmmod_clean {rmmod esp32_sensor}
+	no_oops
+}
+rehello {
+	load_driver
+	wait_fake hello_resync "INT 2000" 2 20
+	check fw_version_from_hello {[ "$(cat $D/fw_version)" = 1 ]}
+	check rmmod_clean {rmmod esp32_sensor}
+	no_oops
+}
+killed {
+	load_driver
+	sh {sleep 3}
+	exec kill $env(FAKE_PID)
+	sh {sleep 1}
+	check killed_age_grows {a=$(cat $D/last_update_ms); sleep 2; b=$(cat $D/last_update_ms); [ $b -gt $a ]}
+	check killed_led_no_hang {echo 1 > $L/brightness; sleep 2; true} 10
+	check killed_rmmod_clean {rmmod esp32_sensor && ! lsmod | grep -q esp32_sensor}
+	no_oops
+}
+autoload {
+	check autoload_off_by_default {! lsmod | grep -q esp32_sensor}
+	sh {touch /etc/ksl-autoload; sync}
+	send "reboot\r"
+	set timeout 300
+	expect {
+		"login:" {}
+		timeout  { fail "autoload reboot (timeout)" }
+	}
+	send "root\r"
+	expect "# "
+	send "PS1='KSL# '\r"
+	prompt
+	check autoload_loaded {lsmod | grep -q esp32_sensor}
+	check sensorview_once {sleep 3; sensorview --once | grep -q '^seq=[0-9]* temp=[0-9]'} 15
+	sh {rm /etc/ksl-autoload; sync}
+}
+default {
+	fail "unknown group $group"
+}
+}
+
+# ---------------------------------------------------------------- power off
+send "poweroff\r"
+set timeout 60
+expect {
+	eof {}
+	timeout { puts "\n(QEMU did not exit after poweroff, killing it)"; close }
+}
+puts "\n   group $group: all checks passed"
+exit 0

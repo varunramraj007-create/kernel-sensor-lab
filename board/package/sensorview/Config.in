@@ -1,0 +1,5 @@
+config BR2_PACKAGE_SENSORVIEW
+	bool "sensorview"
+	help
+	  Prints the ESP32 readings from the esp32_sensor driver's
+	  sysfs files (userspace/sensorview.c in this repository).

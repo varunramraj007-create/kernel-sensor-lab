@@ -1,0 +1,10 @@
+# U-Boot options added on top of vexpress_ca9x4_defconfig.
+#
+# QEMU does not keep U-Boot's saved settings between runs, so the
+# "what to do at power-on" command is built into U-Boot itself:
+# load boot.scr from the first (FAT) partition of the SD card and run it.
+# The vexpress environment has no "scriptaddr", so we set one: 0x62000000
+# is RAM well above the kernel (0x60100000) and device tree (0x60000000).
+CONFIG_BOOTDELAY=3
+CONFIG_USE_BOOTCOMMAND=y
+CONFIG_BOOTCOMMAND="echo KSL: running boot.scr from the SD card; setenv scriptaddr 0x62000000; load mmc 0:1 ${scriptaddr} boot.scr && source ${scriptaddr}"

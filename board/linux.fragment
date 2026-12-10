@@ -1,0 +1,23 @@
+# Kernel options added on top of the stock "vexpress" kernel config.
+# Buildroot merges this file into the kernel .config before building.
+
+# serdev: lets a driver own a UART because the device tree says
+# "a device is attached here" (our ESP32 on UART1).
+CONFIG_SERIAL_DEV_BUS=y
+CONFIG_SERIAL_DEV_CTRL_TTYPORT=y
+
+# LED class + triggers: our driver registers the ESP32's LED as a normal
+# Linux LED, so `echo heartbeat > trigger` works on it.
+CONFIG_NEW_LEDS=y
+CONFIG_LEDS_CLASS=y
+CONFIG_LEDS_TRIGGERS=y
+CONFIG_LEDS_TRIGGER_HEARTBEAT=y
+CONFIG_LEDS_TRIGGER_TIMER=y
+
+# Loadable modules that can also be unloaded (rmmod).
+CONFIG_MODULES=y
+CONFIG_MODULE_UNLOAD=y
+
+# Switch driver debug messages on and off at run time.
+CONFIG_DEBUG_FS=y
+CONFIG_DYNAMIC_DEBUG=y

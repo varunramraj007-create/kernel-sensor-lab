@@ -1,0 +1,4 @@
+# Packages from this external tree appear under
+# "External options" in `make menuconfig`.
+source "$BR2_EXTERNAL_KSL_PATH/package/ksl-modules/Config.in"
+source "$BR2_EXTERNAL_KSL_PATH/package/sensorview/Config.in"

@@ -1,0 +1,6 @@
+# UART0 is the link to Linux: nothing but protocol lines may appear on it.
+# (The ESP32's ROM still prints one boot banner at reset; it has no '$',
+# so the driver ignores it.)
+CONFIG_ESP_CONSOLE_NONE=y
+CONFIG_LOG_DEFAULT_LEVEL_NONE=y
+CONFIG_BOOTLOADER_LOG_LEVEL_NONE=y

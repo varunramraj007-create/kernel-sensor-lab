@@ -1,0 +1,35 @@
+#!/bin/sh
+# S40ksl - load the ESP32 driver at boot, but only if you asked for it.
+# BusyBox init runs every /etc/init.d/S??* script in order with "start"
+# at boot and with "stop" at shutdown.
+#
+#   touch /etc/ksl-autoload   -> driver loads at every boot
+#   rm /etc/ksl-autoload      -> you load it by hand: modprobe esp32_sensor
+
+case "$1" in
+start)
+	if [ -e /etc/ksl-autoload ]; then
+		if modprobe esp32_sensor; then
+			echo "ksl: esp32_sensor loaded"
+		else
+			echo "ksl: modprobe esp32_sensor failed (see dmesg)"
+		fi
+	else
+		echo "ksl: autoload off (touch /etc/ksl-autoload to enable)"
+	fi
+	;;
+stop)
+	if grep -q '^esp32_sensor ' /proc/modules; then
+		rmmod esp32_sensor
+	fi
+	;;
+restart)
+	"$0" stop
+	"$0" start
+	;;
+*)
+	echo "usage: $0 {start|stop|restart}"
+	exit 1
+	;;
+esac
+exit 0

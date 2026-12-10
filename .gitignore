@@ -9,6 +9,7 @@ coverage/
 *.mod
 *.mod.c
 *.cmd
+!board/boot.cmd
 *.order
 *.symvers
 *.gcda
@@ -27,3 +28,4 @@ dependencies.lock
 
 # Tool state
 .superpowers/
+build-log.txt
