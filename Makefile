@@ -52,8 +52,10 @@ coverage:
 	  awk -F'[:%]' '{ print "protocol/ksl_proto.c line coverage:" $$2 "%"; \
 	                 if ($$2 + 0 < $(COV_MIN)) { print "below $(COV_MIN)%"; exit 1 } }'
 
-tools:
-	@echo "no tools yet"
+tools: $(TOOLS_BIN)/fake_esp32
+
+$(TOOLS_BIN)/fake_esp32: tools/fake_esp32.c $(PROTO_SRC) $(PROTO_HDR) | $(TOOLS_BIN)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ tools/fake_esp32.c $(PROTO_SRC)
 
 firmware:
 	@echo "no firmware yet"
