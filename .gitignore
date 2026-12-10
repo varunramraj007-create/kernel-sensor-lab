@@ -1,0 +1,29 @@
+# Build output
+build/
+/tests/bin/
+/tools/bin/
+/userspace/bin/
+coverage/
+*.o
+*.ko
+*.mod
+*.mod.c
+*.cmd
+*.order
+*.symvers
+*.gcda
+*.gcno
+*.gcov
+
+# ESP-IDF: sdkconfig is generated per machine (sdkconfig.defaults is tracked)
+sdkconfig
+sdkconfig.old
+managed_components/
+dependencies.lock
+
+# Local-only files: never commit passwords or machine settings
+*.local
+.env
+
+# Tool state
+.superpowers/
