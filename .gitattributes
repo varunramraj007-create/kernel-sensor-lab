@@ -1,0 +1,7 @@
+# Store every text file with Linux line endings (LF), even when committed
+# from Windows. Shell scripts, Makefiles and init scripts break with CRLF.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.pdf binary
